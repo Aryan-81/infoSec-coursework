@@ -1,0 +1,10 @@
+## FILE MODIFICATION (RANSOMWARE INDICATOR)
+-w /home -p wa -k home_mods
+-w /etc -p wa -k etc_mods
+
+# Track file-level operations
+-a always,exit -F arch=b64 -S open,openat,creat,write,rename,renameat,unlink,unlinkat -k file_activity
+
+## PERSISTENCE MECHANISMS
+-w /etc/cron.d/ -p wa -k cron_change
+-w /etc/systemd/system/ -p wa -k systemd_service_change
