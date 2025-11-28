@@ -1,0 +1,43 @@
+filebeat.inputs:
+
+  # AUTH + SYSLOG
+  - type: filestream
+    id: system-logs
+    paths:
+      - /var/log/auth.log
+      - /var/log/syslog
+    tags: ["system"]
+
+  # AUDITD LOGS
+  - type: filestream
+    id: audit-logs
+    paths:
+      - /var/log/audit/audit.log
+    tags: ["audit"]
+
+  # NETWORK METRICS (JSON lines)
+  - type: filestream
+    id: network-metrics
+    paths:
+      - /var/log/network_metrics/*.json
+    tags: ["network"]
+    # filestream reads each line into `message`; decode JSON below
+
+output.console:
+  pretty: true
+
+processors:
+  - add_host_metadata: ~
+  - add_process_metadata: ~
+
+  # decode JSON for our network metrics file(s)
+  - decode_json_fields:
+      fields: ["message"]
+      process_array: false
+      max_depth: 1
+      target: ""            # merge decoded fields into top-level document
+      overwrite_keys: true
+
+# OPTIONAL: drop very large fields (if you observe them)
+#  - drop_fields:
+#      fields: ["input", "log.file.path"]

@@ -1,0 +1,42 @@
+###############################################
+# RANSOMWARE FILE MODIFICATION MONITORING
+###############################################
+-w /home -p wa -k ransomware_watch
+-w /root -p wa -k ransomware_watch
+-w /var/www -p wa -k ransomware_watch
+
+-a always,exit -F arch=b64 -S open,openat,creat,write,rename,renameat,unlink,unlinkat -k ransomware_syscalls
+-a always,exit -F arch=b32 -S open,openat,creat,write,rename,renameat,unlink,unlinkat -k ransomware_syscalls
+
+###############################################
+# SSH / BRUTE-FORCE RELATED MONITORING
+###############################################
+-w /etc/ssh/sshd_config -p wa -k ssh_config_change
+-w /root/.ssh/authorized_keys -p wa -k ssh_auth_change
+-w /home -p wa -k ssh_auth_change
+-w /usr/sbin/sshd -p x -k sshd_exec
+-w /var/log/auth.log -p r -k ssh_authlog_access
+
+###############################################
+# PERSISTENCE / ROGUE SERVICES / MALWARE
+###############################################
+-w /etc/systemd/system/ -p wa -k systemd_persistence
+-w /lib/systemd/system/ -p wa -k systemd_persistence
+-w /etc/cron.d/ -p wa -k cron_persistence
+-w /etc/cron.daily/ -p wa -k cron_persistence
+-w /etc/cron.hourly/ -p wa -k cron_persistence
+-w /var/spool/cron/crontabs/ -p wa -k cron_persistence
+-w /etc/init.d/ -p wa -k init_persistence
+-w /etc/rc.local -p wa -k rc_persistence
+-w /etc/profile -p wa -k shell_profile_change
+-w /etc/profile.d/ -p wa -k shell_profile_change
+
+###############################################
+# DDOS / NETWORK ATTACK SUPPORTING SIGNALS
+###############################################
+-w /sbin/iptables -p x -k firewall_change
+-w /usr/sbin/ufw -p x -k firewall_change
+-w /etc/sysctl.conf -p wa -k network_sysctl_change
+-w /etc/sysctl.d/ -p wa -k network_sysctl_change
+-w /proc/net/ -p r -k proc_net_access
+-w /etc/modprobe.d/ -p wa -k kernel_module_change

@@ -61,3 +61,36 @@ Checks included in the original steps
 
 - auth.log: `ls /var/log/auth.log`
 - audit log: `ls /var/log/audit/audit.log`
+
+
+
+✔ After Building
+
+Build:
+
+docker build -t ubuntu-secure-image .
+
+
+Run:
+
+docker run -d --name ubuntu-secure \
+  --privileged \
+  -v /sys/fs/cgroup:/sys/fs/cgroup:ro \
+  -p 2222:22 \
+  ubuntu-secure-image
+
+
+Check running services inside container:
+
+docker exec -it ubuntu-secure bash
+
+
+Then inside:
+
+systemctl status auditd
+systemctl status filebeat
+systemctl status cron
+systemctl status ssh
+
+
+All should be active (running).
