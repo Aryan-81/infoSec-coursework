@@ -1,0 +1,7 @@
+Write a log analysis solution to detect 
+A. Ransomeware attack
+B. Brute force Login on a system 
+C. Rouge services or malware installation 
+D. DDoS on network 
+
+Use appropriate mechanisms to launch the above attack on the system and then uses
